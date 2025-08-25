@@ -79,6 +79,13 @@ func TestCalculate(t *testing.T) {
 			want:      map[int]int{250: 2},
 			wantErr:   false,
 		},
+		{
+			name:      "Feedback case: order 14, packs 5 and 12",
+			order:     14,
+			packSizes: []int{5, 12},
+			want:      map[int]int{5: 3},
+			wantErr:   false,
+		},
 	}
 
 	for _, tc := range testCases {

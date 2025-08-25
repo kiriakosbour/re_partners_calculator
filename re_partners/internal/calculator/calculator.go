@@ -59,12 +59,10 @@ func (s *service) calculateDP(order int, packSizes []int) (map[int]int, error) {
 	}
 
 	bestTotalItems := -1
-	minPacks := math.MaxInt32
-
 	for i := order; i < limit; i++ {
-		if dp[i] < minPacks {
-			minPacks = dp[i]
+		if dp[i] != math.MaxInt32 {
 			bestTotalItems = i
+			break
 		}
 	}
 
@@ -87,7 +85,6 @@ func (s *service) calculateGreedyForLargeNumbers(order int, packSizes []int) (ma
 	result := make(map[int]int)
 	remaining := order
 
-	// Sort descending for greedy approach
 	sortedPacks := make([]int, len(packSizes))
 	copy(sortedPacks, packSizes)
 	sort.Sort(sort.Reverse(sort.IntSlice(sortedPacks)))
@@ -101,15 +98,15 @@ func (s *service) calculateGreedyForLargeNumbers(order int, packSizes []int) (ma
 	}
 
 	if remaining > 0 {
-		// Handle the remainder with the DP algorithm for accuracy
 		remainderPacks, err := s.calculateDP(remaining, packSizes)
 		if err != nil {
-			// Fallback for remainder if DP fails (e.g., if it's impossible)
-			// find the smallest pack that is >= remaining
+
 			smallestSufficientPack := -1
-			for i := len(packSizes) - 1; i >= 0; i-- {
-				if packSizes[i] >= remaining {
-					smallestSufficientPack = packSizes[i]
+
+			for _, packSize := range packSizes {
+				if packSize >= remaining {
+					smallestSufficientPack = packSize
+					break
 				}
 			}
 			if smallestSufficientPack != -1 {
